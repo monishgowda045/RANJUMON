@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ranjumon</title>
+  <meta name="theme-color" content="#e85d4a">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Ranjumon">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/favicon.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Shown when config.js still has placeholders -->
+  <section id="view-setup" class="view center" hidden>
+    <img src="icons/icon-192.png" alt="" class="logo">
+    <h1>Almost there</h1>
+    <p class="muted">Open <code>config.js</code> and paste your Supabase URL and key. See README step 3.</p>
+  </section>
+
+  <!-- Login -->
+  <section id="view-login" class="view center" hidden>
+    <img src="icons/icon-192.png" alt="" class="logo">
+    <h1>Ranjumon</h1>
+    <p class="muted">Our places to go.</p>
+    <form id="login-form" class="stack" autocomplete="on">
+      <input id="login-email" type="email" placeholder="Email" autocomplete="username" required>
+      <input id="login-password" type="password" placeholder="Password" autocomplete="current-password" required>
+      <button type="submit" class="btn primary big">Log in</button>
+      <p id="login-error" class="error" hidden></p>
+    </form>
+  </section>
+
+  <!-- Main -->
+  <section id="view-main" class="view" hidden>
+    <header class="topbar">
+      <button id="city-btn" class="city-btn" type="button">
+        <span id="city-label">All cities</span> <span class="caret">▾</span>
+      </button>
+      <button id="menu-btn" class="icon-btn" type="button" aria-label="Menu">⋯</button>
+    </header>
+
+    <div class="search-wrap">
+      <input id="search" type="search" placeholder="Search places" autocomplete="off" enterkeyhint="search">
+    </div>
+
+    <nav id="cat-chips" class="chips" aria-label="Categories"></nav>
+
+    <div id="status-tabs" class="segmented" role="tablist">
+      <button type="button" data-status="want" class="active">Want to go <span id="count-want"></span></button>
+      <button type="button" data-status="been">Been there <span id="count-been"></span></button>
+    </div>
+
+    <p id="offline-note" class="offline" hidden>No connection. Showing your last saved list.</p>
+
+    <ul id="list" class="list"></ul>
+    <div id="empty" class="empty" hidden></div>
+
+    <button id="add-btn" class="fab" type="button" aria-label="Add place">＋</button>
+  </section>
+
+  <!-- Add / edit place -->
+  <dialog id="sheet-place" class="sheet">
+    <form id="place-form" method="dialog" class="stack">
+      <div class="sheet-head">
+        <h2 id="place-title">Add place</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close">✕</button>
+      </div>
+      <input id="f-name" placeholder="Name, or paste a Google Maps link" autocomplete="off" required maxlength="300">
+      <div id="f-cats" class="chips wrap"></div>
+      <input id="f-city" placeholder="City" list="city-list" autocomplete="off" required maxlength="60">
+      <datalist id="city-list"></datalist>
+      <button type="button" id="more-toggle" class="link-btn">+ Link, area, note</button>
+      <div id="more-fields" class="stack" hidden>
+        <input id="f-maps" type="url" placeholder="Google Maps link" autocomplete="off" inputmode="url">
+        <input id="f-area" placeholder="Area (e.g. Indiranagar)" autocomplete="off" maxlength="60">
+        <textarea id="f-note" placeholder="Note (what to order, who told us...)" rows="2" maxlength="1000"></textarea>
+        <div class="segmented small" id="f-status">
+          <button type="button" data-status="want" class="active">Want to go</button>
+          <button type="button" data-status="been">Been there</button>
+        </div>
+      </div>
+      <p id="place-error" class="error" hidden></p>
+      <button type="submit" id="place-save" class="btn primary big">Save</button>
+    </form>
+  </dialog>
+
+  <!-- Place details -->
+  <dialog id="sheet-detail" class="sheet">
+    <div class="stack">
+      <div class="sheet-head">
+        <h2 id="d-name"></h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close">✕</button>
+      </div>
+      <p id="d-meta" class="muted"></p>
+      <p id="d-note" class="note"></p>
+      <p id="d-added" class="muted small"></p>
+      <a id="d-maps" class="btn primary big" target="_blank" rel="noopener">Open in Google Maps</a>
+      <button id="d-toggle" type="button" class="btn big"></button>
+      <div class="row">
+        <button id="d-edit" type="button" class="btn">Edit</button>
+        <button id="d-delete" type="button" class="btn danger">Delete</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- City picker -->
+  <dialog id="sheet-city" class="sheet">
+    <div class="stack">
+      <div class="sheet-head">
+        <h2>Pick a city</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close">✕</button>
+      </div>
+      <ul id="city-options" class="options"></ul>
+      <p class="muted small">New city? Just type it when you add a place.</p>
+    </div>
+  </dialog>
+
+  <!-- Menu + categories -->
+  <dialog id="sheet-menu" class="sheet">
+    <div class="stack">
+      <div class="sheet-head">
+        <h2>Categories</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close">✕</button>
+      </div>
+      <ul id="cat-manage" class="options"></ul>
+      <form id="cat-form" class="row">
+        <input id="cat-emoji" class="emoji-input" placeholder="📍" maxlength="4" autocomplete="off">
+        <input id="cat-name" placeholder="New category" maxlength="40" autocomplete="off" required>
+        <button type="submit" class="btn primary">Add</button>
+      </form>
+      <p id="cat-error" class="error" hidden></p>
+      <hr>
+      <p id="me-label" class="muted small"></p>
+      <button id="logout-btn" type="button" class="btn">Log out</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="config.js"></script>
+  <script src="vendor/supabase.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
